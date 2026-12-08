@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Floodlight Cup — night football, 5-a-side</title>
+<title>Floodlight Cup — night football, 11-a-side</title>
 <style>
   html, body {
     margin: 0;
@@ -16,8 +16,8 @@
     font-family: sans-serif;
   }
   #wrap {
-    width: min(960px, 100vw);
-    padding: 8px;
+    width: min(1280px, 100vw);
+    padding: 0;
     box-sizing: border-box;
   }
   canvas {
@@ -30,9 +30,9 @@
   }
   #help {
     color: #c9d4ff;
-    font-size: 13px;
+    font-size: 15px;
     text-align: center;
-    margin: 8px 0 0;
+    margin: 6px 0 0;
     line-height: 1.5;
   }
   #help b { color: #ffd23f; }
@@ -40,7 +40,7 @@
 </head>
 <body>
 <div id="wrap">
-  <canvas id="game" width="960" height="600"></canvas>
+  <canvas id="game" width="1280" height="768"></canvas>
   <p id="help"><b>WASD / Arrows</b> move &nbsp;·&nbsp; <b>X</b> pass &nbsp;·&nbsp; <b>SPACE</b> hold to charge, release to shoot &nbsp;·&nbsp; <b>SHIFT</b> sprint &nbsp;·&nbsp; <b>Click</b> shoot at cursor &nbsp;·&nbsp; <b>R</b> restart</p>
 </div>
 <script type="module" src="./src/main.js"></script>
