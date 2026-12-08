@@ -25,7 +25,7 @@ const ball = new Ball(pitchCenterX(), pitchCenterY());
 const crowd = new Crowd();
 const match = new Match();
 
-let controlled = teams.home[3];
+let controlled = teams.home[9];
 let time = 0;
 let charge = 0; // 0..1 shot charge while Space is held
 let charging = false;
@@ -50,13 +50,13 @@ function setOwner(p) {
 }
 
 function tryPickup() {
-  if (ball.owner || ball.z > 14) return;
+  if (ball.owner || ball.z > 18) return;
   const speed = Math.hypot(ball.vx, ball.vy);
-  if (speed > 430) return; // too hot to trap; the keeper may still save it
+  if (speed > 573) return; // too hot to trap; the keeper may still save it
   let best = null;
   let bd = Infinity;
   for (const p of [...teams.home, ...teams.away]) {
-    const reach = ball.intendedReceiver === p ? 30 : 18;
+    const reach = ball.intendedReceiver === p ? 40 : 24;
     const d = dist(p.x, p.y, ball.x, ball.y);
     if (d < reach && d < bd) {
       bd = d;
@@ -77,7 +77,7 @@ function trySteals() {
   if (!carrier || ball.z > 6 || time - ownerSince < 0.35) return;
   for (const p of [...teams.home, ...teams.away]) {
     if (p.team === carrier.team || p.tackleTimer > 0) continue;
-    if (dist(p.x, p.y, ball.x, ball.y) < 17) {
+    if (dist(p.x, p.y, ball.x, ball.y) < 23) {
       p.tackleTimer = MATCH.tackleCooldown;
       setOwner(p);
       return;
@@ -86,14 +86,14 @@ function trySteals() {
 }
 
 function tryKeeperSave() {
-  if (ball.owner || ball.z > 40) return;
+  if (ball.owner || ball.z > 51) return;
   const speed = Math.hypot(ball.vx, ball.vy);
-  if (speed < 300) return;
+  if (speed < 400) return;
   for (const gk of [teams.home[0], teams.away[0]]) {
     if (gk.tackleTimer > 0) continue;
-    const headingAtGoal = gk.team === 'home' ? ball.vx < -200 : ball.vx > 200;
+    const headingAtGoal = gk.team === 'home' ? ball.vx < -260 : ball.vx > 260;
     if (!headingAtGoal) continue;
-    if (dist(gk.x, gk.y, ball.x, ball.y) < 36) {
+    if (dist(gk.x, gk.y, ball.x, ball.y) < 48) {
       gk.tackleTimer = 0.8;
       gk.startDive(ball.y > gk.y ? 1 : -1);
       ball.vx = -ball.vx * 0.45 + (Math.random() - 0.5) * 160;
@@ -115,16 +115,16 @@ function doPass(p) {
   // low and the ball still lands exactly on the receiver.
   const d = dist(p.x, p.y, leadX, leadY);
   const speed = Math.max(MATCH.passSpeed, d / 0.9);
-  ball.kickTo(leadX, leadY, speed, 34);
+  ball.kickTo(leadX, leadY, speed, 44);
   ball.lastTouch = p.team;
   setOwner(null);
   passLine = { x1: p.x, y1: p.y, x2: leadX, y2: leadY, t: 0.35 };
 }
 
 function doShoot(p, power, tx, ty) {
-  const goalX = p.team === 'home' ? PITCH.right + 12 : PITCH.left - 12;
+  const goalX = p.team === 'home' ? PITCH.right + 16 : PITCH.left - 16;
   const cy = pitchCenterY();
-  const aimY = ty !== undefined ? ty : cy + clamp((p.y - cy) * 0.3, -52, 52) + (Math.random() - 0.5) * (1 - power) * 46;
+  const aimY = ty !== undefined ? ty : cy + clamp((p.y - cy) * 0.3, -67, 67) + (Math.random() - 0.5) * (1 - power) * 59;
   const aimX = tx !== undefined ? tx : goalX;
   ball.shoot(aimX, aimY, power);
   ball.lastTouch = p.team;
@@ -179,9 +179,9 @@ function updatePlaying(dt) {
   // decision timer runs out — so the ball never stalls on an AI carrier.
   const aiCarrier = ball.owner && ball.owner.team === 'home' && ball.owner !== controlled ? ball.owner : null;
   if (aiCarrier) {
-    const goalX = PITCH.right + 12;
+    const goalX = PITCH.right + 16;
     const dGoal = dist(aiCarrier.x, aiCarrier.y, goalX, pitchCenterY());
-    if (dGoal < 300 && Math.abs(aiCarrier.y - pitchCenterY()) < 150) {
+    if (dGoal < 400 && Math.abs(aiCarrier.y - pitchCenterY()) < 192) {
       doShoot(aiCarrier, 0.6 + Math.random() * 0.4);
     } else if (aiCarrier.decideTimer !== undefined) {
       aiCarrier.decideTimer -= dt;
@@ -250,10 +250,10 @@ function update(dt) {
 // ---- drawing ---------------------------------------------------------------
 
 function drawScoreboard() {
-  const w = 360;
-  const h = 62;
+  const w = 480;
+  const h = 79;
   const x = (VIEW.width - w) / 2;
-  const y = 6;
+  const y = 8;
   const flashing = match.flashTimer > 0 && Math.floor(time * 6) % 2 === 0;
   ctx.save();
   ctx.beginPath();
@@ -269,22 +269,22 @@ function drawScoreboard() {
   // Team chips.
   ctx.fillStyle = PALETTE.homeShirt;
   ctx.beginPath();
-  ctx.arc(x + 30, y + 22, 9, 0, Math.PI * 2);
+  ctx.arc(x + 40, y + 28, 12, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = PALETTE.awayShirt;
   ctx.beginPath();
-  ctx.arc(x + w - 30, y + 22, 9, 0, Math.PI * 2);
+  ctx.arc(x + w - 40, y + 28, 12, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = fg;
-  ctx.font = 'bold 15px sans-serif';
-  ctx.fillText('HOME', x + 78, y + 22);
-  ctx.fillText('AWAY', x + w - 78, y + 22);
-  ctx.font = 'bold 30px sans-serif';
-  ctx.fillText(match.scoreText(), x + w / 2, y + 23);
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('HOME', x + 104, y + 28);
+  ctx.fillText('AWAY', x + w - 104, y + 28);
+  ctx.font = 'bold 38px sans-serif';
+  ctx.fillText(match.scoreText(), x + w / 2, y + 29);
   // Clock, big and yellow.
   ctx.fillStyle = flashing ? '#101828' : PALETTE.hudAccent;
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(`⏱ ${match.clockText()}`, x + w / 2, y + 50);
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(`⏱ ${match.clockText()}`, x + w / 2, y + 64);
   ctx.restore();
 }
 
@@ -293,24 +293,24 @@ function drawPlayerMeters() {
   const p = controlled;
   const r = MATCH.playerRadius;
   // Stamina bar under the controlled player.
-  const w = 44;
+  const w = 59;
   const x = p.x - w / 2;
-  const y = p.y + r + 10;
+  const y = p.y + r + 13;
   ctx.fillStyle = 'rgba(8, 14, 34, 0.7)';
-  ctx.fillRect(x - 1, y - 1, w + 2, 7);
+  ctx.fillRect(x - 1, y - 1, w + 2, 9);
   ctx.fillStyle = p.stamina < 25 ? '#ff5d5d' : '#7ee081';
-  ctx.fillRect(x, y, w * (p.stamina / 100), 5);
+  ctx.fillRect(x, y, w * (p.stamina / 100), 7);
   // Shot power bar above the player while charging.
   if (charging) {
-    const py = p.y - r - 26;
+    const py = p.y - r - 33;
     ctx.fillStyle = 'rgba(8, 14, 34, 0.7)';
-    ctx.fillRect(x - 1, py - 1, w + 2, 9);
+    ctx.fillRect(x - 1, py - 1, w + 2, 11);
     ctx.fillStyle = charge > 0.66 ? '#ff5d5d' : charge > 0.33 ? '#ffd23f' : '#7ee081';
-    ctx.fillRect(x, py, w * charge, 7);
+    ctx.fillRect(x, py, w * charge, 9);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('POWER', p.x, py - 5);
+    ctx.fillText('POWER', p.x, py - 6);
   }
 }
 
@@ -321,20 +321,20 @@ function drawGoalBanner() {
   const alpha = Math.min(1, s * 2);
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.translate(VIEW.width / 2, 250);
+  ctx.translate(VIEW.width / 2, 320);
   ctx.scale(scale, scale);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = 'bold 92px sans-serif';
-  ctx.lineWidth = 10;
+  ctx.font = 'bold 118px sans-serif';
+  ctx.lineWidth = 13;
   ctx.strokeStyle = 'rgba(16, 24, 40, 0.9)';
   ctx.strokeText('GOAL!', 0, 0);
   ctx.fillStyle = PALETTE.goalBanner;
   ctx.fillText('GOAL!', 0, 0);
-  ctx.font = 'bold 26px sans-serif';
+  ctx.font = 'bold 33px sans-serif';
   ctx.fillStyle = '#ffffff';
   const scorer = match.lastScorer === 'home' ? 'ORANGE' : 'TEAL';
-  ctx.fillText(`${scorer} scores — ${match.scoreText()}`, 0, 62);
+  ctx.fillText(`${scorer} scores — ${match.scoreText()}`, 0, 79);
   ctx.restore();
 }
 
@@ -344,17 +344,17 @@ function drawOverlay(title, lines, action) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 54px sans-serif';
-  ctx.fillText(title, VIEW.width / 2, 168);
-  ctx.font = '20px sans-serif';
-  let y = 232;
+  ctx.font = 'bold 69px sans-serif';
+  ctx.fillText(title, VIEW.width / 2, 215);
+  ctx.font = '26px sans-serif';
+  let y = 297;
   for (const line of lines) {
     ctx.fillText(line, VIEW.width / 2, y);
-    y += 32;
+    y += 41;
   }
   ctx.fillStyle = PALETTE.hudAccent;
-  ctx.font = 'bold 24px sans-serif';
-  ctx.fillText(action, VIEW.width / 2, y + 22);
+  ctx.font = 'bold 31px sans-serif';
+  ctx.fillText(action, VIEW.width / 2, y + 28);
 }
 
 function draw() {
@@ -367,8 +367,8 @@ function draw() {
     ctx.save();
     ctx.globalAlpha = Math.max(0, passLine.t / 0.35) * 0.8;
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([11, 8]);
     ctx.beginPath();
     ctx.moveTo(passLine.x1, passLine.y1);
     ctx.lineTo(passLine.x2, passLine.y2);
@@ -381,7 +381,7 @@ function draw() {
   drawGoalBanner();
   if (match.phase === 'title') {
     drawOverlay('FLOODLIGHT CUP', [
-      'Night match under the lights — Orange vs Teal, 5-a-side.',
+      'Night match under the lights — Orange vs Teal, 11-a-side.',
       'WASD / Arrows — move    X — pass    SPACE (hold) — shoot',
       'SHIFT — sprint (drains stamina)    Click — shoot at the cursor',
       'You control the ringed player nearest the ball. First to the final whistle wins.',
@@ -396,9 +396,9 @@ function draw() {
     ], 'Press R to play again');
   } else if (match.phase === 'playing') {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-    ctx.font = '12px sans-serif';
+    ctx.font = '15px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('WASD move · X pass · SPACE shoot · SHIFT sprint · R restart', VIEW.width / 2, VIEW.height - 10);
+    ctx.fillText('WASD move · X pass · SPACE shoot · SHIFT sprint · R restart', VIEW.width / 2, VIEW.height - 13);
   }
 }
 

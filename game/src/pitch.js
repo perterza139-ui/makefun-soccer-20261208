@@ -30,16 +30,17 @@ export function drawPitch(ctx, time) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
 
-  // Stands: dark bands top and bottom.
+  // Stands: dark bands top and bottom, covering the full crowd rows.
   ctx.fillStyle = PALETTE.standBase;
-  ctx.fillRect(40, 26, VIEW.width - 80, PITCH.top - 40);
-  ctx.fillRect(40, PITCH.bottom + 14, VIEW.width - 80, VIEW.height - PITCH.bottom - 40);
+  ctx.fillRect(53, 33, VIEW.width - 106, 74);
+  ctx.fillRect(53, PITCH.bottom + 8, VIEW.width - 106, 74);
+  // Front lip of each stand, just outside the nearest row's feet.
   ctx.fillStyle = PALETTE.standDark;
-  ctx.fillRect(40, PITCH.top - 18, VIEW.width - 80, 6);
-  ctx.fillRect(40, PITCH.bottom + 14, VIEW.width - 80, 6);
+  ctx.fillRect(53, 100, VIEW.width - 106, 8);
+  ctx.fillRect(53, PITCH.bottom + 8, VIEW.width - 106, 8);
 
   // Grass: alternating mowing stripes (vertical bands of light/dark green).
-  const stripeW = 68;
+  const stripeW = 91;
   for (let x = PITCH.left; x < PITCH.right; x += stripeW) {
     const i = Math.floor((x - PITCH.left) / stripeW);
     ctx.fillStyle = i % 2 === 0 ? PALETTE.grassLight : PALETTE.grassDark;
@@ -58,7 +59,7 @@ export function drawPitch(ctx, time) {
 
   // Chalk lines.
   ctx.strokeStyle = PALETTE.chalk;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 4;
   ctx.lineJoin = 'round';
   ctx.strokeRect(PITCH.left, PITCH.top, PITCH.right - PITCH.left, PITCH.bottom - PITCH.top);
   // Halfway line and centre circle.
@@ -69,26 +70,26 @@ export function drawPitch(ctx, time) {
   ctx.lineTo(cx, PITCH.bottom);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 79, 0, Math.PI * 2);
   ctx.stroke();
   ctx.fillStyle = PALETTE.chalk;
   ctx.beginPath();
-  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
   ctx.fill();
   // Penalty boxes and six-yard boxes, both ends.
   for (const side of [1, -1]) {
     const gx = side === 1 ? PITCH.left : PITCH.right;
     const dir = side === 1 ? 1 : -1;
-    ctx.strokeRect(Math.min(gx, gx + dir * 118), cy - 108, 118, 216);
-    ctx.strokeRect(Math.min(gx, gx + dir * 52), cy - 62, 52, 124);
+    ctx.strokeRect(Math.min(gx, gx + dir * 157), cy - 138, 157, 276);
+    ctx.strokeRect(Math.min(gx, gx + dir * 69), cy - 79, 69, 159);
     // Penalty spot.
     ctx.beginPath();
-    ctx.arc(gx + dir * 82, cy, 3.5, 0, Math.PI * 2);
+    ctx.arc(gx + dir * 109, cy, 4.5, 0, Math.PI * 2);
     ctx.fill();
     // Corner arcs.
     for (const cornerY of [PITCH.top, PITCH.bottom]) {
       ctx.beginPath();
-      ctx.arc(gx, cornerY, 14, 0, Math.PI * 2);
+      ctx.arc(gx, cornerY, 18, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
@@ -110,24 +111,24 @@ export function drawPitch(ctx, time) {
 function drawFloodlights(ctx, time) {
   // Four towers just outside the pitch corners, with swaying warm beams.
   const towers = [
-    { x: PITCH.left - 26, y: PITCH.top - 6, aimX: pitchCenterX() - 180, aimY: pitchCenterY() },
-    { x: PITCH.right + 26, y: PITCH.top - 6, aimX: pitchCenterX() + 180, aimY: pitchCenterY() },
-    { x: PITCH.left - 26, y: PITCH.bottom + 6, aimX: pitchCenterX() - 180, aimY: pitchCenterY() },
-    { x: PITCH.right + 26, y: PITCH.bottom + 6, aimX: pitchCenterX() + 180, aimY: pitchCenterY() },
+    { x: PITCH.left - 35, y: PITCH.top - 8, aimX: pitchCenterX() - 240, aimY: pitchCenterY() },
+    { x: PITCH.right + 35, y: PITCH.top - 8, aimX: pitchCenterX() + 240, aimY: pitchCenterY() },
+    { x: PITCH.left - 35, y: PITCH.bottom + 8, aimX: pitchCenterX() - 240, aimY: pitchCenterY() },
+    { x: PITCH.right + 35, y: PITCH.bottom + 8, aimX: pitchCenterX() + 240, aimY: pitchCenterY() },
   ];
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (const t of towers) {
-    const sway = Math.sin(time * 0.7 + t.x) * 6;
+    const sway = Math.sin(time * 0.7 + t.x) * 8;
     const grad = ctx.createLinearGradient(t.x, t.y, t.aimX + sway, t.aimY);
     grad.addColorStop(0, PALETTE.floodBeam);
     grad.addColorStop(1, 'rgba(255, 236, 160, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(t.x - 10, t.y);
-    ctx.lineTo(t.x + 10, t.y);
-    ctx.lineTo(t.aimX + sway + 90, t.aimY + 60);
-    ctx.lineTo(t.aimX + sway - 90, t.aimY - 60);
+    ctx.moveTo(t.x - 13, t.y);
+    ctx.lineTo(t.x + 13, t.y);
+    ctx.lineTo(t.aimX + sway + 120, t.aimY + 77);
+    ctx.lineTo(t.aimX + sway - 120, t.aimY - 77);
     ctx.closePath();
     ctx.fill();
   }
@@ -135,18 +136,18 @@ function drawFloodlights(ctx, time) {
   // Tower masts and lamp heads (drawn after the beams, on top).
   for (const t of towers) {
     ctx.strokeStyle = '#3a4258';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5.3;
     ctx.beginPath();
-    ctx.moveTo(t.x, t.y + 26);
-    ctx.lineTo(t.x, t.y - 6);
+    ctx.moveTo(t.x, t.y + 33);
+    ctx.lineTo(t.x, t.y - 8);
     ctx.stroke();
     ctx.fillStyle = PALETTE.floodCore;
     ctx.beginPath();
-    ctx.arc(t.x, t.y - 8, 7, 0, Math.PI * 2);
+    ctx.arc(t.x, t.y - 10, 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = PALETTE.floodGlow;
     ctx.beginPath();
-    ctx.arc(t.x, t.y - 8, 13, 0, Math.PI * 2);
+    ctx.arc(t.x, t.y - 10, 17, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -191,20 +192,20 @@ function drawGoals(ctx) {
 }
 
 function drawCornerFlags(ctx, time) {
-  const wave = Math.sin(time * 6) * 3;
+  const wave = Math.sin(time * 6) * 4;
   for (const x of [PITCH.left, PITCH.right]) {
     for (const y of [PITCH.top, PITCH.bottom]) {
       ctx.strokeStyle = '#e8e4d8';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x, y - 18);
+      ctx.lineTo(x, y - 23);
       ctx.stroke();
       ctx.fillStyle = '#ff5d5d';
       ctx.beginPath();
-      ctx.moveTo(x, y - 18);
-      ctx.lineTo(x + 12, y - 14 + wave * 0.4);
-      ctx.lineTo(x, y - 10);
+      ctx.moveTo(x, y - 23);
+      ctx.lineTo(x + 16, y - 18 + wave * 0.4);
+      ctx.lineTo(x, y - 13);
       ctx.closePath();
       ctx.fill();
     }

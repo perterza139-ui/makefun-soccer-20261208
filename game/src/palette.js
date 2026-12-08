@@ -29,10 +29,10 @@ export const PALETTE = {
   ballPatch: '#20242a',
   goalFrame: '#f8fafc',
   goalNet: 'rgba(255, 255, 255, 0.55)',
-  // Stands and crowd dots.
+  // Stands and crowd shirts (varied, team colours weighted in).
   standBase: '#232a3d',
   standDark: '#1a2030',
-  crowdDots: ['#ff5d5d', '#ffd23f', '#4ecdc4', '#ff8fab', '#a78bfa', '#f4f1de', '#7ee081', '#ff9f1c'],
+  crowdShirts: ['#ff5d5d', '#ffd23f', '#4ecdc4', '#ff8fab', '#a78bfa', '#f4f1de', '#7ee081', '#ff9f1c', '#ff7a1a', '#0e7c86', '#e85d75', '#5aa9e6', '#f9c74f', '#90be6d', '#ff7a1a', '#0e7c86'],
   // Night sky above the stands and vignette.
   skyTop: '#0b1030',
   skyBottom: '#1b2a52',

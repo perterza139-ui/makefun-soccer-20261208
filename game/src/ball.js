@@ -4,7 +4,7 @@
 import { MATCH, PITCH, GOAL, clamp } from './config.js';
 import { PALETTE } from './palette.js';
 
-const GRAVITY = 1500; // px/s^2 pulling the ball back to the grass
+const GRAVITY = 1920; // px/s^2 pulling the ball back to the grass
 const ROLL_FRICTION = 1.6; // velocity damping per second on the ground
 const AIR_DRAG = 0.12;
 
@@ -57,7 +57,7 @@ export class Ball {
   shoot(tx, ty, power) {
     const speed = MATCH.shotMinSpeed + (MATCH.shotMaxSpeed - MATCH.shotMinSpeed) * power;
     this.kickTo(tx, ty, speed, 6 + power * 26);
-    this.vz = 120 + power * 320;
+    this.vz = 154 + power * 410;
     this.softLand = false; // a shot keeps its energy after landing
   }
 
@@ -103,7 +103,7 @@ export class Ball {
 
     // Trail: keep the last few ground positions while the ball is moving fast.
     const speed = Math.hypot(this.vx, this.vy);
-    if (speed > 240 || this.owner) {
+    if (speed > 320 || this.owner) {
       this.trail.push({ x: this.x, y: this.y, z: this.z });
       if (this.trail.length > 10) this.trail.shift();
     } else if (this.trail.length > 0) {
@@ -122,8 +122,8 @@ export class Ball {
     if (this.x < PITCH.left) {
       if (inMouth && lowEnough && this.x > PITCH.left - GOAL.depth) {
         // Inside the net: let it travel to the back of the net, then stop it.
-        if (this.x < PITCH.left - GOAL.depth + 6) {
-          this.x = PITCH.left - GOAL.depth + 6;
+        if (this.x < PITCH.left - GOAL.depth + 8) {
+          this.x = PITCH.left - GOAL.depth + 8;
           this.vx = Math.abs(this.vx) * 0.2;
         }
       } else {
@@ -133,8 +133,8 @@ export class Ball {
     }
     if (this.x > PITCH.right) {
       if (inMouth && lowEnough && this.x < PITCH.right + GOAL.depth) {
-        if (this.x > PITCH.right + GOAL.depth - 6) {
-          this.x = PITCH.right + GOAL.depth - 6;
+        if (this.x > PITCH.right + GOAL.depth - 8) {
+          this.x = PITCH.right + GOAL.depth - 8;
           this.vx = -Math.abs(this.vx) * 0.2;
         }
       } else {
@@ -158,8 +158,8 @@ export class Ball {
     const cy = (PITCH.top + PITCH.bottom) / 2;
     if (this.z >= GOAL.barHeight) return null;
     if (Math.abs(this.y - cy) >= GOAL.mouthHalf) return null;
-    if (this.x <= PITCH.left - GOAL.depth + 8) return 'away'; // ball in the left goal: away scores
-    if (this.x >= PITCH.right + GOAL.depth - 8) return 'home'; // ball in the right goal: home scores
+    if (this.x <= PITCH.left - GOAL.depth + 10) return 'away'; // ball in the left goal: away scores
+    if (this.x >= PITCH.right + GOAL.depth - 10) return 'home'; // ball in the right goal: home scores
     return null;
   }
 
@@ -174,13 +174,13 @@ export class Ball {
       ctx.fill();
     }
     // Shadow on the grass: smaller and fainter the higher the ball flies.
-    const h = clamp(1 - this.z / 160, 0.35, 1);
+    const h = clamp(1 - this.z / 205, 0.35, 1);
     ctx.beginPath();
     ctx.ellipse(this.x, this.y + 3, MATCH.ballRadius * h, MATCH.ballRadius * 0.55 * h, 0, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(10, 20, 10, ${0.35 * h})`;
     ctx.fill();
     // The ball itself: bigger when it rises (lifted toward the viewer).
-    const lift = 1 + this.z / 260;
+    const lift = 1 + this.z / 333;
     const r = MATCH.ballRadius * lift;
     const bx = this.x;
     const by = this.y - this.z;

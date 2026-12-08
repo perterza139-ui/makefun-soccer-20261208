@@ -10,6 +10,7 @@ export class Player {
     this.team = team; // 'home' (orange) or 'away' (teal)
     this.index = index;
     this.role = team === 'home' ? 'home' : 'away';
+    this.line = index === 0 ? 'GK' : index <= 4 ? 'DF' : index <= 8 ? 'MF' : 'FW';
     this.x = x;
     this.y = y;
     this.vx = 0;
@@ -110,7 +111,7 @@ export class Player {
     if (this.diveTimer > 0) return;
     this.dive = dir;
     this.diveTimer = 0.55;
-    this.vy = dir * 420;
+    this.vy = dir * 550;
   }
 
   draw(ctx, selected) {
@@ -121,7 +122,7 @@ export class Player {
     ctx.fillStyle = 'rgba(10, 20, 10, 0.32)';
     ctx.fill();
 
-    const swing = Math.sin(this.runPhase) * (Math.hypot(this.vx, this.vy) > 30 ? 5 : 1.5);
+    const swing = Math.sin(this.runPhase) * (Math.hypot(this.vx, this.vy) > 40 ? 6.7 : 2);
     const shirt = this.team === 'home' ? PALETTE.homeShirt : PALETTE.awayShirt;
     const shirtDark = this.team === 'home' ? PALETTE.homeShirtDark : PALETTE.awayShirtDark;
     const shorts = this.team === 'home' ? PALETTE.homeShorts : PALETTE.awayShorts;
@@ -134,8 +135,8 @@ export class Player {
     // Legs: two little boots stepping with the run.
     ctx.fillStyle = '#22242a';
     ctx.beginPath();
-    ctx.arc(-4.5, r * 0.62 + swing * 0.4, 3.4, 0, Math.PI * 2);
-    ctx.arc(4.5, r * 0.62 - swing * 0.4, 3.4, 0, Math.PI * 2);
+    ctx.arc(-6, r * 0.62 + swing * 0.4, 4.5, 0, Math.PI * 2);
+    ctx.arc(6, r * 0.62 - swing * 0.4, 4.5, 0, Math.PI * 2);
     ctx.fill();
     // Shorts.
     ctx.fillStyle = shorts;
@@ -144,7 +145,7 @@ export class Player {
     ctx.fill();
     // Arms: swinging with the run, in shirt colour.
     ctx.strokeStyle = shirt;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5.3;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(-r * 0.72, -r * 0.1);
@@ -162,39 +163,39 @@ export class Player {
     ctx.stroke();
     // Shirt number.
     ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(this.index + 1), 0, 1);
     // Head: skin circle with hair cap and eyes looking toward facing.
-    const hx = this.faceX * 2;
-    const hy = -r * 0.78 + this.faceY * 1.5;
+    const hx = this.faceX * 2.6;
+    const hy = -r * 0.78 + this.faceY * 2;
     ctx.beginPath();
     ctx.arc(hx, hy, r * 0.52, 0, Math.PI * 2);
     ctx.fillStyle = this.skin;
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(hx, hy - 1.5, r * 0.52, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.arc(hx, hy - 2, r * 0.52, Math.PI * 1.05, Math.PI * 1.95);
     ctx.fillStyle = this.hair;
     ctx.fill();
     ctx.fillStyle = '#1c1c22';
     ctx.beginPath();
-    ctx.arc(hx - 2.5 + this.faceX * 1.5, hy + 0.5, 1.3, 0, Math.PI * 2);
-    ctx.arc(hx + 2.5 + this.faceX * 1.5, hy + 0.5, 1.3, 0, Math.PI * 2);
+    ctx.arc(hx - 3.3 + this.faceX * 2, hy + 0.7, 1.7, 0, Math.PI * 2);
+    ctx.arc(hx + 3.3 + this.faceX * 2, hy + 0.7, 1.7, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
     // Selection ring under the controlled player.
     if (selected) {
       ctx.beginPath();
-      ctx.ellipse(this.x, this.y + r * 0.95, r + 7, (r + 7) * 0.45, 0, 0, Math.PI * 2);
+      ctx.ellipse(this.x, this.y + r * 0.95, r + 9, (r + 9) * 0.45, 0, 0, Math.PI * 2);
       ctx.strokeStyle = '#ffd23f';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3;
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(this.x, this.y - r - 14);
-      ctx.lineTo(this.x - 6, this.y - r - 22);
-      ctx.lineTo(this.x + 6, this.y - r - 22);
+      ctx.moveTo(this.x, this.y - r - 19);
+      ctx.lineTo(this.x - 8, this.y - r - 29);
+      ctx.lineTo(this.x + 8, this.y - r - 29);
       ctx.closePath();
       ctx.fillStyle = '#ffd23f';
       ctx.fill();
@@ -204,14 +205,14 @@ export class Player {
     if (this.sprinting) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
       ctx.beginPath();
-      ctx.arc(this.x - this.faceX * r, this.y + r * 0.7, 3, 0, Math.PI * 2);
+      ctx.arc(this.x - this.faceX * r, this.y + r * 0.7, 4, 0, Math.PI * 2);
       ctx.fill();
     }
     if (this.stamina < 25 && selected) {
       ctx.fillStyle = '#ff5d5d';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('TIRED', this.x, this.y - r - 26);
+      ctx.fillText('TIRED', this.x, this.y - r - 33);
     }
   }
 }
@@ -219,7 +220,7 @@ export class Player {
 export function makeTeams() {
   const home = [];
   const away = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 11; i++) {
     const hs = spot('home', i);
     const as = spot('away', i);
     home.push(new Player('home', i, hs.x, hs.y));
@@ -253,10 +254,10 @@ export function bestPassTarget(passer, team) {
     const dx = mate.x - passer.x;
     const dy = mate.y - passer.y;
     const d = Math.hypot(dx, dy);
-    if (d < 12) continue;
+    if (d < 16) continue;
     const align = (dx * passer.faceX + dy * passer.faceY) / d;
-    const upfield = ((mate.x - passer.x) * passer.attackDir) / 200;
-    const score = align * 2 + upfield + (d < 320 ? 0.4 : 0);
+    const upfield = ((mate.x - passer.x) * passer.attackDir) / 260;
+    const score = align * 2 + upfield + (d < 420 ? 0.4 : 0);
     if (score > bestScore) {
       bestScore = score;
       best = mate;
@@ -278,9 +279,9 @@ export function updateTeammateAI(p, ball, controlled, dt) {
   if (ball.owner === p) {
     // I have the ball: dribble upfield in my lane.
     // (Shooting and passing are decided by the main loop's decideTimer.)
-    const lane = p.index % 2 === 0 ? -70 : 70;
-    const tx = p.x + p.attackDir * 170;
-    const ty = clamp(p.y + lane * 0.3, PITCH.top + 20, PITCH.bottom - 20);
+    const lane = p.index % 2 === 0 ? -90 : 90;
+    const tx = p.x + p.attackDir * 227;
+    const ty = clamp(p.y + lane * 0.3, PITCH.top + 26, PITCH.bottom - 26);
     p.moveToward(tx, ty, MATCH.walkSpeed * 0.9, dt);
     return;
   }
@@ -293,11 +294,13 @@ export function updateTeammateAI(p, ball, controlled, dt) {
     tx = ball.x;
     ty = ball.y;
   } else if (weHaveIt) {
-    // Support run: push upfield and wide of the ball carrier.
+    // Support run: push upfield and wide of the ball carrier — forwards
+    // furthest, midfielders in support, defenders holding shape behind.
     const carrier = ball.owner;
+    const push = p.line === 'DF' ? 80 : p.line === 'MF' ? 170 : 260;
     const lane = p.index % 2 === 0 ? -1 : 1;
-    tx = clamp(carrier.x + p.attackDir * 130, PITCH.left + 40, PITCH.right - 40);
-    ty = clamp(carrier.y + lane * 110, PITCH.top + 30, PITCH.bottom - 30);
+    tx = clamp(carrier.x + p.attackDir * push, PITCH.left + 53, PITCH.right - 53);
+    ty = clamp(carrier.y + lane * 141, PITCH.top + 38, PITCH.bottom - 38);
   } else if (loose) {
     if (p === nearestOutfield(p, ball)) {
       tx = ball.x;
@@ -309,11 +312,11 @@ export function updateTeammateAI(p, ball, controlled, dt) {
   } else {
     // Defending: fall back toward our own half, between ball and goal.
     const goalX = p.team === 'home' ? PITCH.left : PITCH.right;
-    tx = clamp(ball.x * 0.45 + goalX * 0.35 + p.homeX * 0.2, PITCH.left + 30, PITCH.right - 30);
-    ty = clamp(ball.y * 0.6 + p.homeY * 0.4, PITCH.top + 30, PITCH.bottom - 30);
+    tx = clamp(ball.x * 0.45 + goalX * 0.35 + p.homeX * 0.2, PITCH.left + 40, PITCH.right - 40);
+    ty = clamp(ball.y * 0.6 + p.homeY * 0.4, PITCH.top + 38, PITCH.bottom - 38);
   }
   const d = dist(p.x, p.y, tx, ty);
-  const speed = d > 140 ? MATCH.walkSpeed * 0.95 : MATCH.walkSpeed * 0.6;
+  const speed = d > 187 ? MATCH.walkSpeed * 0.95 : MATCH.walkSpeed * 0.6;
   p.moveToward(tx, ty, speed, dt);
 }
 
@@ -345,12 +348,12 @@ export function updateOpponentAI(p, ball, allPlayers, dt, onShoot) {
     const goalX = p.team === 'home' ? PITCH.right : PITCH.left;
     const goalY = pitchCenterY();
     const dGoal = dist(p.x, p.y, goalX, goalY);
-    if (dGoal < 300 && Math.abs(p.y - goalY) < 150) {
-      onShoot(p, goalX, goalY + (Math.random() - 0.5) * 70, 0.55 + Math.random() * 0.45);
+    if (dGoal < 400 && Math.abs(p.y - goalY) < 192) {
+      onShoot(p, goalX, goalY + (Math.random() - 0.5) * 90, 0.55 + Math.random() * 0.45);
       return;
     }
     // Dribble upfield, veering away from the nearest defender.
-    let tx = p.x + p.attackDir * 160;
+    let tx = p.x + p.attackDir * 213;
     let ty = p.y;
     let nearestDef = null;
     let bd = Infinity;
@@ -362,10 +365,10 @@ export function updateOpponentAI(p, ball, allPlayers, dt, onShoot) {
         nearestDef = q;
       }
     }
-    if (nearestDef && bd < 90) {
-      ty += nearestDef.y < p.y ? 90 : -90;
+    if (nearestDef && bd < 120) {
+      ty += nearestDef.y < p.y ? 120 : -120;
     }
-    p.moveToward(tx, clamp(ty, PITCH.top + 20, PITCH.bottom - 20), MATCH.walkSpeed * 0.92, dt);
+    p.moveToward(tx, clamp(ty, PITCH.top + 26, PITCH.bottom - 26), MATCH.walkSpeed * 0.92, dt);
     return;
   }
   const theyHaveIt = ball.owner && ball.owner.team !== p.team;
@@ -376,8 +379,8 @@ export function updateOpponentAI(p, ball, allPlayers, dt, onShoot) {
   } else {
     // Hold shape: goal-side of the ball, near home spot.
     const goalX = p.team === 'home' ? PITCH.left : PITCH.right;
-    const tx = clamp(ball.x * 0.5 + goalX * 0.25 + p.homeX * 0.25, PITCH.left + 30, PITCH.right - 30);
-    const ty = clamp(ball.y * 0.55 + p.homeY * 0.45, PITCH.top + 30, PITCH.bottom - 30);
+    const tx = clamp(ball.x * 0.5 + goalX * 0.25 + p.homeX * 0.25, PITCH.left + 40, PITCH.right - 40);
+    const ty = clamp(ball.y * 0.55 + p.homeY * 0.45, PITCH.top + 38, PITCH.bottom - 38);
     p.moveToward(tx, ty, MATCH.walkSpeed * 0.6, dt);
   }
 }
@@ -385,17 +388,17 @@ export function updateOpponentAI(p, ball, allPlayers, dt, onShoot) {
 // Goalkeeper AI: shuffle along the goal line tracking the ball, dive when a
 // fast ball is heading at the goal.
 export function updateGoalkeeperAI(p, ball, dt) {
-  const goalX = p.team === 'home' ? PITCH.left + 14 : PITCH.right - 14;
+  const goalX = p.team === 'home' ? PITCH.left + 19 : PITCH.right - 19;
   const cy = pitchCenterY();
-  const targetY = clamp(cy + (ball.y - cy) * 0.45, cy - GOAL.mouthHalf + 8, cy + GOAL.mouthHalf - 8);
+  const targetY = clamp(cy + (ball.y - cy) * 0.45, cy - GOAL.mouthHalf + 10, cy + GOAL.mouthHalf - 10);
   // Step out a little when the ball is close.
   const dBall = dist(p.x, p.y, ball.x, ball.y);
-  const stepOut = dBall < 220 ? 26 : 8;
+  const stepOut = dBall < 293 ? 35 : 11;
   const tx = goalX + (p.team === 'home' ? stepOut : -stepOut);
   if (p.diveTimer <= 0) p.moveToward(tx, targetY, MATCH.walkSpeed * 1.1, dt);
   // Dive at a fast incoming ball.
-  const incoming = p.team === 'home' ? ball.vx < -260 : ball.vx > 260;
-  if (incoming && !ball.owner && dBall < 260 && p.diveTimer <= 0) {
+  const incoming = p.team === 'home' ? ball.vx < -347 : ball.vx > 347;
+  if (incoming && !ball.owner && dBall < 347 && p.diveTimer <= 0) {
     p.startDive(ball.y > p.y ? 1 : -1);
   }
 }

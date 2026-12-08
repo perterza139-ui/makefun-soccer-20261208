@@ -86,8 +86,8 @@ export function setupKickoff(teams, ball, kickoffTeam) {
   const cx = pitchCenterX();
   const cy = pitchCenterY();
   ball.reset(cx, cy);
-  const taker = kickoffTeam === 'home' ? teams.home[3] : teams.away[3];
-  taker.x = cx - (kickoffTeam === 'home' ? 16 : -16);
+  const taker = kickoffTeam === 'home' ? teams.home[9] : teams.away[9];
+  taker.x = cx - (kickoffTeam === 'home' ? 21 : -21);
   taker.y = cy;
   taker.faceX = kickoffTeam === 'home' ? 1 : -1;
   taker.faceY = 0;
